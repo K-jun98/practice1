@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>SSE Demo</title>
+    <style>
+        body { font-family: sans-serif; margin: 2rem; }
+        .column { display: inline-block; vertical-align: top; width: 45%; margin-right: 2%; }
+        #emitter-log, #flux-log { border: 1px solid #ccc; padding: 1rem; height: 300px; overflow-y: auto; }
+        button { margin: 0.5rem 0; padding: 0.5rem 1rem; }
+    </style>
+</head>
+<body>
+<h1>SSE Demo</h1>
+<div class="column">
+    <h2>SseEmitter (/api/sse/stream)</h2>
+    <button onclick="startEmitter()">Connect</button>
+    <div id="emitter-log"></div>
+</div>
+<div class="column">
+    <h2>Flux (/api/sse/flux)</h2>
+    <button onclick="startFlux()">Connect</button>
+    <div id="flux-log"></div>
+</div>
+<script>
+let emitterEs = null;
+let fluxEs = null;
+function startEmitter() {
+    if (emitterEs) emitterEs.close();
+    const log = document.getElementById('emitter-log');
+    log.innerHTML = '';
+    emitterEs = new EventSource('/api/sse/stream');
+    emitterEs.addEventListener('time', e => {
+        log.innerHTML += '<div>' + e.data + '</div>';
+        log.scrollTop = log.scrollHeight;
+    });
+    emitterEs.onerror = () => { emitterEs.close(); emitterEs = null; log.innerHTML += '<div><b>Done</b></div>'; };
+}
+function startFlux() {
+    if (fluxEs) fluxEs.close();
+    const log = document.getElementById('flux-log');
+    log.innerHTML = '';
+    fluxEs = new EventSource('/api/sse/flux');
+    fluxEs.addEventListener('time', e => {
+        log.innerHTML += '<div>' + e.data + '</div>';
+        log.scrollTop = log.scrollHeight;
+    });
+    fluxEs.onerror = () => { fluxEs.close(); fluxEs = null; log.innerHTML += '<div><b>Done</b></div>'; };
+}
+</script>
+</body>
+</html>
